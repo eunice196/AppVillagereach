@@ -1,0 +1,20 @@
+namespace App.Models.ViewModels
+{
+    public class DistributionRegionViewModel
+    {
+        public int DistributionID { get; set; }
+        public string PRES_ORIGINE { get; set; }
+        public string REGION_ORIGINE { get; set; }
+        public string DISTRICT_ORIGINE { get; set; }
+        public string SITE_ORIGINE { get; set; }
+        public string CODE_PRODUIT { get; set; }
+        public int QUANTITE_REELLE { get; set; }
+        public string Statut { get; set; }
+        public DateTime? DATE { get; set; }
+        public string SITE_DESTINATAIRE { get; set; }
+        public string DISTRICT_DESTINATAIRE { get; set; }
+        public string REGION_DESTINATAIRE { get; set; }
+        public string PRES_DESTINATAIRE { get; set; }
+        public string SaisiPar { get; set; }
+    }
+}

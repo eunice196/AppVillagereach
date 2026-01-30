@@ -1,0 +1,193 @@
+﻿
+@{
+    ViewData["Title"] = "SuiviRedistribution";
+}
+@model List<SuiviRedistributionViewModel>
+
+
+<h1>SuiviRedistribution</h1>
+
+<div class="row justify-content-center g-4">
+
+    <!-- Carte Dashboard -->
+    <div class="col-md-3">
+        <div class="card text-center shadow-sm rounded-4 hover-scale">
+            <div class="card-body py-4">
+                <a asp-controller="EtatStock" asp-action="Index" class="text-decoration-none">
+                    <h3 class="mb-2">📦</h3>
+                    <h4 class="card-title fw-bold">État du stock_national</h4>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card text-center shadow-sm rounded-4 hover-scale">
+            <div class="card-body py-4">
+                <a asp-controller="Distribution" asp-action="National" class="text-decoration-none">
+                    <h2 class="mb-2">🔁</h2>
+                    <h5 class="card-title fw-bold">Redistribution nationale</h5>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card text-center shadow-sm rounded-4 hover-scale ">
+            <div class="card-body py-4">
+                <a asp-controller="Distribution" asp-action="Regional" class="text-decoration-none ">
+                    <h2 class="mb-2">🗺️</h2>
+                    <h5 class="card-title fw-bold">Redistribution régionale</h5>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card text-center shadow-sm rounded-4 hover-scale bg-secondary">
+            <div class="card-body py-4">
+                <a asp-controller="Distribution" asp-action="SuiviRedistribution" class="text-decoration-none text-white">
+                    <h2 class="mb-2">🗺️</h2>
+                    <h5 class="card-title fw-bold">Suivi de Redistribution</h5>
+                </a>
+            </div>
+        </div>
+    </div>
+    </div>
+
+
+
+<form asp-action="PostSuiviRedistribution" method="post">
+
+
+     
+            <div class="table-scroll-x mt-4">
+                <table class="table table-bordered table-striped">
+                    <thead class="table-marron">
+                        <tr>
+                            <th>PRES_ORIGINE</th>
+                            <th>REGION_ORIGINE</th>
+                            <th>DISTRICT_ORIGINE</th>
+                            <th>SITE_ORIGINE</th>
+                            <th>CODE_PRODUIT</th>
+                            <th>QTE_TRANSFERT_REELLE</th>
+                            <th>SITE_DESTINATAIRE</th>
+                            <th>Validation_qte_transférée</th>
+                            <th>DATE</th>
+                            <th>TYPE APPUI</th>
+                            <th>PARTENAIRES</th>
+                            <th>PRECISER SI AUTRE</th>
+                            <th>COMMENTAIRE</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (int i = 0; i < Model.Count; i++)
+                        {
+                            <tr>
+
+                                @Html.HiddenFor(m => m[i].DistributionID)
+                                <td>@Model[i].PRES_DONNEUR</td>
+                                <td>@Model[i].REGION_DONNEUR</td>
+                                <td>@Model[i].DISTRICT_DONNEUR</td>
+                                <td>@Model[i].SITE_DONNEUR</td>
+                                <td>@Model[i].CODE_PRODUIT</td>
+                                <td>@Model[i].QUANTITE_REELLE</td>
+                                <td>@Model[i].SITE_RECEVEUR</td>
+                                <td>@Model[i].Statut</td>
+                                <td>@Model[i].DateDistribution</td>
+
+
+                        
+                        <td style="min-width:220px;">
+                            <div class="form-check">
+                                <input class="form-check-input"
+                                       type="checkbox"
+                                       name="[@i].TYPE_APPUI"
+                                       value="Dotation carburant" />
+                                <label class="form-check-label">Dotation carburant</label>
+                            </div>
+
+                            <div class="form-check">
+                                <input class="form-check-input"
+                                       type="checkbox"
+                                       name="[@i].TYPE_APPUI"
+                                       value="Véhicule" />
+                                <label class="form-check-label">Véhicule</label>
+                            </div>
+
+                            <div class="form-check">
+                                <input class="form-check-input type-autre"
+                                       type="checkbox"
+                                       name="[@i].TYPE_APPUI"
+                                       value="Autre"
+                                       data-index="@i" />
+                                <label class="form-check-label">Autre</label>
+                            </div>
+                        </td>
+
+                                <td>
+                                    <select name="[@i].PARTENAIRES" class="form-select">
+                                        <option value="VILLAGEREACH" selected="VILLAGEREACH">VILLAGEREACH</option>
+                                        <option value="AUTRE" selected="AUTRE">AUTRE</option>
+                                    </select>
+                                </td>
+                        <td style="min-width:220px">
+                            <textarea name="[@i].PRECISER SI AUTRE" class="form-control">
+                               @Model[i].PRECISER_AUTRE
+                              </textarea>
+                        </td>
+                        <td style="min-width:300px">
+                            <textarea name="[@i].COMMENTAIRE" class="form-control">
+                               @Model[i].COMMENTAIRE
+                              </textarea>
+                        </td>
+                            </tr>
+                        }
+                    </tbody>
+
+          </table>
+            </div>
+            <button type="submit" class="btn btn-olive mt-3">Envoyer</button>
+   </form>
+
+       
+
+
+<style>
+
+    /* Tête tableau marron clair */
+    .table-marron th {
+        background-color: #E6D3B1; /* marron clair */
+        color:black;
+        font-weight: 600;
+        border-color: #D2B48C;
+    }
+
+    /* Bouton vert olive pâle */
+    .btn-olive {
+        background-color: #A3B18A; /* vert olive pâle */
+        color: #2F3E2E;
+        border: none;
+    }
+
+        .btn-olive:hover {
+            background-color: #8F9F74;
+            color: #fff;
+        }
+
+    /* Scroll horizontal tableau */
+    .table-scroll-x {
+        overflow-x: auto;
+        max-width: 100%;
+    }
+
+        .table-scroll-x table {
+            min-width: 1500px; accent-color:brown;
+          }
+
+          h1{
+              color:brown;
+              margin-bottom : 20px;
+          }
+</style>
+

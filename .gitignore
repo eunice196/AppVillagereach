@@ -1,0 +1,21 @@
+# Visual Studio
+.vs/
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Python
+__pycache__/
+*.pyc
+.env
+*.pyo
+*.pyd
+
+# Logs
+*.log
+
+# Fichiers temporaires
+*.tmp

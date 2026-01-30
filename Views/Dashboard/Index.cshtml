@@ -1,0 +1,26 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+}
+@{
+    var roleId = User.Claims.FirstOrDefault(c => c.Type == "RoleID")?.Value;
+}
+
+
+<h2>Bienvenue @ViewBag.Username</h2>
+@if(roleId == "1")
+{
+    <form method="post" asp-action="RunPython">
+        <button type="submit" name="action" value="importer">Importer données</button>
+        <button type="submit" name="action" value="traiter">Traiter données</button>
+        <button type="submit" name="action" value="redistribution">Plan de redistribution</button>
+    </form>
+}
+else
+{
+    <p>Vous pouvez uniquement consulter les données.</p>
+}
+
+@if (ViewBag.Result != null || TempData["Result"] != null)
+{
+    <pre>@(ViewBag.Result ?? TempData["Result"])</pre>
+}
