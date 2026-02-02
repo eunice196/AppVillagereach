@@ -20,6 +20,10 @@ namespace App.Models
         public string SITE { get; set; }
         [Display(Name = "Code produit")]
         public string CODE_PRODUIT { get; set; }
+        [Display(Name = "Produit")]
+        public string PRODUIT { get; set; }
+        [Display(Name = "Conditionnement")]
+        public string Conditionnement { get; set; }
 
         [Display(Name = "SDU")]
         public double SDU { get; set; }

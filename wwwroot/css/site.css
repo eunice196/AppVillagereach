@@ -18,5 +18,57 @@ html {
 }
 
 body {
-  margin-bottom: 60px;
+    margin-bottom: 60px;
+    background-color: #F6F7F5;
+    font-family: 'Segoe UI', sans-serif;
 }
+
+
+
+
+/* Titres */
+.page-title {
+    color: #5C4632;
+    font-weight: 700;
+}
+
+/* Cartes */
+.ras-card {
+    border-radius: 20px;
+    background: #fff;
+    transition: all 0.25s ease;
+}
+
+    .ras-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+
+/* Tableau */
+.table-ras thead th {
+    background-color: #E6D3B1;
+    color: #2F3E2E;
+    font-weight: 600;
+}
+
+.table-scroll-x {
+    overflow-x: auto;
+    white-space: nowrap;
+}
+
+/* Boutons */
+.
+.btn-ras {
+    background-color: #CBB994;
+    color: white;
+    border-radius: 12px;
+    padding: 10px 18px;
+    font-weight: 600;
+    border: none;
+    transition: 0.3s;
+}
+
+    .btn-ras:hover {
+        background-color: #5C4632;
+        color: #fff;
+    }

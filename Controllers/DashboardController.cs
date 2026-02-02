@@ -1,9 +1,9 @@
-using System.Diagnostics;
-using Microsoft.AspNetCore.Mvc;
-using System.IO;
-
-using Microsoft.AspNetCore.Http;
+using App.Data;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using System.Diagnostics;
+using System.IO;
 
 public class DashboardController : Controller
 {
@@ -23,56 +23,6 @@ public class DashboardController : Controller
 
             return View();
         }
-    ;
+
     }
-
-
-    [HttpPost]
-    public IActionResult RunPython(string action)
-    {
-        string pythonExe = "python"; // portable
-        string scriptPath = Path.Combine(
-            AppDomain.CurrentDomain.BaseDirectory,
-            "Scripts",
-            "mon_script.py"
-        );
-
-        if (!System.IO.File.Exists(scriptPath))
-        {
-            TempData["Result"] = $"Script non trouvé : {scriptPath}";
-            return RedirectToAction("Index");
-        }
-
-        try
-        {
-            ProcessStartInfo psi = new ProcessStartInfo
-            {
-                FileName = pythonExe,
-                Arguments = $"\"{scriptPath}\" {action}",
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                UseShellExecute = false,
-                CreateNoWindow = true
-            };
-
-            using (Process process = Process.Start(psi))
-            {
-                string output = process.StandardOutput.ReadToEnd();
-                string error = process.StandardError.ReadToEnd();
-                process.WaitForExit();
-
-                TempData["Result"] = string.IsNullOrWhiteSpace(error)
-                    ? output
-                    : $"Erreur Python : {error}";
-            }
-        }
-        catch (Exception ex)
-        {
-            TempData["Result"] = $"Erreur lors de l'exécution : {ex.Message}";
-        }
-
-        return RedirectToAction("Index");
-    }
-
-
 }

@@ -5,59 +5,15 @@
     var userName = User.Identity?.Name;
     var userRegion = User.Claims.FirstOrDefault(c => c.Type == "Region")?.Value;
 }
-<h3>Plan de redistribution régional - @userRegion</h3>
-
+<h2>Plan Régional de Redistribution - @userRegion</h2>
+<a asp-action="ExportCsv"
+   class="bg-green-500 text-white px-4 py-2 rounded hover:bg-blue-800 font-semibold inline-block">
+    Exporter CSV
+</a>
 <div class="container mt-5">
-    <div class="row justify-content-center g-4">
+       
 
-        <!-- Carte Dashboard -->
-        <div class="col-md-3">
-            <div class="card text-center shadow-sm rounded-4 hover-scale">
-                <div class="card-body py-4">
-                    <a asp-controller="EtatStock" asp-action="Index" class="text-decoration-none">
-                        <h3 class="mb-2">📦</h3>
-                        <h4 class="card-title fw-bold">État du stock_national</h4>
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-3">
-            <div class="card text-center shadow-sm rounded-4 hover-scale">
-                <div class="card-body py-4">
-                    <a asp-controller="Distribution" asp-action="National" class="text-decoration-none">
-                        <h2 class="mb-2">🔁</h2>
-                        <h5 class="card-title fw-bold">Redistribution nationale</h5>
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-3">
-            <div class="card text-center shadow-sm rounded-4 hover-scale bg-secondary">
-                <div class="card-body py-4">
-                    <a asp-controller="Distribution" asp-action="Regional" class="text-decoration-none text-white">
-                        <h2 class="mb-2">🗺️</h2>
-                        <h5 class="card-title fw-bold">Redistribution régionale</h5>
-                    </a>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card text-center shadow-sm rounded-4 hover-scale ">
-                <div class="card-body py-4">
-                    <a asp-controller="Distribution" asp-action="SuiviRedistribution" class="text-decoration-none ">
-                        <h2 class="mb-2">🗺️</h2>
-                        <h5 class="card-title fw-bold">Suivi de Redistribution</h5>
-                    </a>
-                </div>
-            </div>
-        </div>
-
-    </div>
-</div>
-
-<form method="post" asp-action="UpdateDistributions" method="post">
+<form method="post" asp-action="UpdateDistributions">
     <div class="table-scroll-x mt-4">
         <table class="table table-bordered table-striped">
             <thead class="table-marron">
@@ -67,6 +23,8 @@
                     <th>DISTRICT_ORIGINE</th>
                     <th>SITE_ORIGINE</th>
                     <th>CODE_PRODUIT</th>
+                     <th>PRODUIT</th>
+                     <th>Conditionnement</th>
                     <th>QTE_TRANSFERT_SUGGEREE</th>
                     <th>QTE_TRANSFERT_APPROUVEE</th>
                     <th>Validation_qte_transférée</th>
@@ -80,7 +38,7 @@
             <tbody>
                 @for (int i = 0; i < Model.Count; i++)
                 {
-                    <tr>
+                    <tr class="@(Model[i].EstValidee ? "ligne-validee" : "")">
                         <input type="hidden" name="[@i].DistributionID" value="@Model[i].DistributionID" />
 
                         <td>@Model[i].PRES_ORIGINE</td>
@@ -88,20 +46,51 @@
                         <td>@Model[i].DISTRICT_ORIGINE</td>
                         <td>@Model[i].SITE_ORIGINE</td>
                         <td>@Model[i].CODE_PRODUIT</td>
+                        <td>@Model[i].PRODUIT</td>
+                         <td>@Model[i].Conditionnement</td>
                         <td>@Model[i].QUANTITE_THEORIQUE</td>
 
                         <td>
-                            <input type="number" name="[@i].QUANTITE_REELLE" value="@Model[i].QUANTITE_REELLE" class="form-control" />
+                            @if (Model[i].EstValidee)
+                            {
+                                @Model[i].QUANTITE_REELLE
+                            }
+                            else
+                            {
+                                <input type="number"
+                                       name="[@i].QUANTITE_REELLE"
+                                       value="@Model[i].QUANTITE_REELLE"
+                                       class="form-control quantite" />
+                            }
                         </td>
+
                         <td>
-                            <select name="[@i].Statut" class="form-select">
-                                <option value="Validé" selected="@((Model[i].Statut == "Validé") ? "selected" : null)">Validé</option>
-                                <option value="Non validé" selected="@((Model[i].Statut == "Non Validé") ? "selected" : null)">Non validé</option>
-                            </select>
+                            @if (Model[i].EstValidee)
+                            {
+                                @Model[i].Statut
+                            }
+                            else
+                            {
+
+                                <select asp-for="@Model[i].Statut" asp-items="@Model[i].StatutOptions" class="form-select statut"></select>
+                            }
+                            
                         </td>
+
                         <td>
-                            <input type="date" name="[@i].DATE" value="@Model[i].DATE?.ToString("yyyy-MM-dd")" class="form-control" />
+                            @if (Model[i].EstValidee)
+                            {
+                                @Model[i].DATE?.ToString("dd/MM/yyyy")
+                            }
+                            else
+                            {
+                                <input type="date"
+                                       name="[@i].DATE"
+                                       value="@Model[i].DATE?.ToString("yyyy-MM-dd")"
+                                       class="form-control date" />
+                            }
                         </td>
+
                         <td>@Model[i].SITE_DESTINATAIRE</td>
                         <td>@Model[i].DISTRICT_DESTINATAIRE</td>
                         <td>@Model[i].REGION_DESTINATAIRE</td>
@@ -112,9 +101,65 @@
         </table>
     </div>
     <button type="submit" class="btn btn-olive mt-3">Enregistrer les modifications</button>
+
+    <script>
+        document.querySelector("form").addEventListener("submit", function(e) {
+    let erreur = false;
+    let lignes = document.querySelectorAll("tbody tr");
+
+    lignes.forEach(ligne => {
+        let quantite = ligne.querySelector(".quantite");
+        let date = ligne.querySelector(".date");
+        let statut = ligne.querySelector(".statut");
+
+        if (quantite) quantite.classList.remove("champ-erreur");
+        if (date) date.classList.remove("champ-erreur");
+
+        // ⚡ Vérifie : si statut = Validé, alors tous les champs obligatoires doivent être remplis
+        if (statut && statut.value === "Validé") {
+            if (!quantite.value || !date.value) {
+                erreur = true;
+                if (!quantite.value) quantite.classList.add("champ-erreur");
+                if (!date.value) date.classList.add("champ-erreur");
+            }
+        }
+
+        // ⚡ Vérifie : si utilisateur a commencé à remplir une ligne (quantite ou date) mais pas l'autre
+        else if ((quantite && quantite.value) || (date && date.value)) {
+            if (!quantite.value || !date.value) {
+                erreur = true;
+                if (!quantite.value) quantite.classList.add("champ-erreur");
+                if (!date.value) date.classList.add("champ-erreur");
+            }
+        }
+    });
+
+    if (erreur) {
+        alert("⚠️ Toute ligne commencée ou validée doit avoir tous les champs remplis !");
+        e.preventDefault();
+        return;
+    }
+
+    // Confirmation après validation des champs
+    if (!confirm("Voulez-vous enregistrer ?")) {
+        e.preventDefault();
+        return;
+    }
+});
+
+    </script>
+
 </form>
 
 <style>
+  .ligne-validee {
+        background-color: #d4edda !important;
+    }
+
+    .ligne-validee td {
+            font-weight: 500;
+     }
+
     /* Hover cartes */
     .hover-scale:hover {
         transform: translateY(-5px);
@@ -124,7 +169,7 @@
 
     /* Tête tableau marron clair */
     .table-marron th {
-        background-color: #E6D3B1; /* marron clair */
+        background-color: brown; /* marron clair */
         color: #2F3E2E;
         font-weight: 600;
         border-color: #D2B48C;
@@ -136,6 +181,17 @@
         color: #2F3E2E;
         border: none;
     }
+
+        h2 {
+            background-color: #2F3E2E;
+            border: none;
+            border-radius: 12px;
+            padding: 8px;
+            width: 100%;
+            font-weight: 600;
+            color: white;
+            align-items: center
+        }
 
         .btn-olive:hover {
             background-color: #8F9F74;
@@ -161,3 +217,4 @@
         color:brown
     }
 </style>
+    <script src="https://cdn.tailwindcss.com"></script>

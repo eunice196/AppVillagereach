@@ -8,48 +8,9 @@
 
 <div class="container mt-5">
 
-    <h2 class="mb-4">État du Stock National</h2>
-    <div class="row justify-content-center g-4">
-
-      
-
-        <!-- Carte Dashboard -->
-        <div class="col-md-3">
-            <div class="card text-center shadow-sm rounded-4 hover-scale bg-secondary ">
-                <div class="card-body py-4">
-                    <a asp-controller="EtatStock" asp-action="Index" class="text-decoration-none text-white">
-                        <h3 class="mb-2">📦</h3>
-                        <h4 class="card-title fw-bold">État du stock_national</h4>
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-3">
-            <div class="card text-center shadow-sm rounded-4 hover-scale">
-                <div class="card-body py-4">
-                    <a asp-controller="Distribution" asp-action="National" class="text-decoration-none ">
-                        <h2 class="mb-2">🔁</h2>
-                        <h5 class="card-title fw-bold">Redistribution nationale</h5>
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-3">
-            <div class="card text-center shadow-sm rounded-4 hover-scale">
-                <div class="card-body py-4">
-                    <a asp-controller="Distribution" asp-action="Regional" class="text-decoration-none ">
-                        <h2 class="mb-2">🗺️</h2>
-                        <h5 class="card-title fw-bold">Redistribution régionale</h5>
-                    </a>
-                </div>
-            </div>
-        </div>
-
-    </div>
-</div>
-
+    <h2 class="mb-4 text-center"> Etat de Stock National des produits PF</h2>
+       
+  </div>     
 <!-- Ajout d'un petit CSS pour l'effet hover et couleurs personnalisées -->
 <style>
     .hover-scale:hover {
@@ -72,17 +33,26 @@
 
     /* Tête de tableau marron pâle */
     .table thead.table-marron th {
-        background-color: #E6D3B1; /* marron pâle */
-        color: #2F3E2E;
+        background-color: brown; /* marron pâle */
+        color: white;
         font-weight: 600;
         border-color: #D2B48C;
     }
 
-    h2{
-        color:brown
+    h2 {
+            background-color: #2F3E2E;
+            border: none;
+            border-radius: 12px;
+            padding: 8px;
+            width: 100%;
+            font-weight: 600;
+            color: white;
+            align-items: center
+          
     }
-    h5{
-        color:brown
+
+    h5 {
+        color: brown
     }
 
     /* Tableau lisible */
@@ -92,7 +62,7 @@
 </style>
 
 <div class="container mt-4">
-    
+
 
     <!-- Filtres -->
     <form method="get" class="row g-3 mb-3">
@@ -112,14 +82,7 @@
                         new { @class = "form-select" }
                         )
         </div>
-        <div class="col-md-3">
-            @Html.DropDownListFor(
-                        m => m.SelectedPres,
-                        new SelectList(Model.PresList, Model.SelectedPres),
-                        "Filtrer par PRES",
-                        new { @class = "form-select" }
-                        )
-        </div>
+        
         <div class="col-md-3 d-flex">
             <button type="submit" class="btn btn-olive me-2">Filtrer</button>
             <a asp-action="ExportCsv"
@@ -130,8 +93,8 @@
             <a asp-action="ExportExcel"
                asp-route-region="@Model.SelectedRegion"
                asp-route-district="@Model.SelectedDistrict"
-               asp-route-pres="@Model.SelectedPres"
-               class="btn btn-olive">Excel</a>
+               asp-route-pres="@Model.SelectedPres">
+            </a>
         </div>
     </form>
 

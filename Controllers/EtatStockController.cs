@@ -1,13 +1,13 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using App.Data;
+using App.Models;
+using App.ViewModels;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using OfficeOpenXml;
-using System.IO;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using App.Data;
-using App.Models;
-using App.ViewModels;
 
 namespace App.Controllers
 {
@@ -27,7 +27,6 @@ namespace App.Controllers
             string SelectedPres)
         {
             var query = _context.StockBruts.AsQueryable();
-
             if (!string.IsNullOrEmpty(SelectedRegion))
                 query = query.Where(s => s.REGION == SelectedRegion);
 
@@ -50,8 +49,6 @@ namespace App.Controllers
 
             return View(vm);
         }
-
-
         // Export CSV
         public async Task<IActionResult> ExportCsv(string region, string district, string pres)
         {
@@ -65,12 +62,11 @@ namespace App.Controllers
                 query = query.Where(s => s.PRES == pres);
 
             var stocks = await query.ToListAsync();
-
             var sb = new StringBuilder();
-            sb.AppendLine("PRES,REGION,DISTRICT,SITE,CODE_PRODUIT,SDU,CMM");
+            sb.AppendLine("PRES,REGION,DISTRICT,SITE,CODE_PRODUIT,PRODUIT,Conditionnement,SDU,CMM");
             foreach (var s in stocks)
             {
-                sb.AppendLine($"{s.PRES},{s.REGION},{s.DISTRICT},{s.SITE},{s.CODE_PRODUIT},{s.SDU},{s.CMM}");
+                sb.AppendLine($"{s.PRES},{s.REGION},{s.DISTRICT},{s.SITE},{s.CODE_PRODUIT},{s.PRODUIT},{s.Conditionnement},{s.SDU},{s.CMM}");
             }
 
             return File(Encoding.UTF8.GetBytes(sb.ToString()), "text/csv", "EtatStock.csv");

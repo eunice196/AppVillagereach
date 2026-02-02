@@ -7,46 +7,12 @@
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 
 <div class="container mt-5">
-    <h3 class="mb-4 ">Redistribution Nationale</h3>
-
-    <div class="row justify-content-center g-4">
-
-        <!-- Carte Dashboard -->
-        <div class="col-md-3">
-            <div class="card text-center shadow-sm rounded-4 hover-scale">
-                <div class="card-body py-4">
-                    <a asp-controller="EtatStock" asp-action="Index" class="text-decoration-none ">
-                        <h3 class="mb-2">📦</h3>
-                        <h4 class="card-title fw-bold">État du stock_national</h4>
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-3">
-            <div class="card text-center shadow-sm rounded-4 hover-scale bg-secondary">
-                <div class="card-body py-4">
-                    <a asp-controller="Distribution" asp-action="National" class="text-decoration-none text-white">
-                        <h2 class="mb-2">🔁</h2>
-                        <h5 class="card-title fw-bold">Redistribution nationale</h5>
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-3">
-            <div class="card text-center shadow-sm rounded-4 hover-scale">
-                <div class="card-body py-4">
-                    <a asp-controller="Distribution" asp-action="Regional" class="text-decoration-none ">
-                        <h2 class="mb-2">🗺️</h2>
-                        <h5 class="card-title fw-bold">Redistribution régionale</h5>
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
+    <h2 class="mb-4 text-center ">Plan National De Redistribution Suggérré</h2>
+    <a asp-action="ExportCsv"
+       class="bg-green-500 text-white px-4 py-2 rounded hover:bg-blue-800 font-semibold inline-block">
+        Exporter CSV
+    </a>
+                
 <!-- CSS pour hover + couleurs + scroll horizontal -->
 <style>
     /* Hover sur les cartes */
@@ -58,7 +24,7 @@
 
     /* Tête de tableau marron clair */
     .table thead.table-marron th {
-        background-color: #E6D3B1; /* marron pâle */
+        background-color: brown; /* marron pâle */
         color: #2F3E2E;
         font-weight: 600;
         border-color: #D2B48C;
@@ -89,10 +55,22 @@
     h3{
         color:brown;
     }
-</style>
 
+     h2 {
+            background-color: #2F3E2E;
+            border: none;
+            border-radius: 12px;
+            padding: 8px;
+            width: 100%;
+            font-weight: 600;
+            color: white;
+            align-items: center
+        }
+</style>
 <div class="container mt-4">
-  
+        <!-- Bouton d'export CSV -->
+       
+
     <div class="table-scroll-x">
         <table class="table table-striped table-bordered">
             <thead class="table-marron">
@@ -102,6 +80,8 @@
                     <th>DISTRICT_ORIGINE</th>
                     <th>SITE_ORIGINE</th>
                     <th>CODE_PRODUIT</th>
+                    <th>PRODUIT</th>
+                     <th>CONDITIONNEMENT</th>
                     <th>QTE_TRANSFERT_SUGGEREE</th>
                     <th>SITE_DESTINATAIRE</th>
                     <th>DISTRICT_DESTINATAIRE</th>
@@ -118,6 +98,8 @@
                         <td>@d.DISTRICT_DONNEUR</td>
                         <td>@d.SITE_DONNEUR</td>
                         <td>@d.CODE_PRODUIT</td>
+                         <td>@d.PRODUIT</td>
+                         <td>@d.Conditionnement</td>
                         <td>@d.QTE</td>
                         <td>@d.SITE_RECEVEUR</td>
                         <td>@d.DISTRICT_DONNEUR</td>
@@ -129,3 +111,4 @@
         </table>
     </div>
 </div>
+    <script src="https://cdn.tailwindcss.com"></script>

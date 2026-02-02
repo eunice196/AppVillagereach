@@ -1,79 +1,119 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+﻿@using System.Security.Claims
+<!DOCTYPE html>
+<html lang="fr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>VillageReach_App</title>
+    <title>@ViewData["Title"] - VillageReach</title>
+
+    
+
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/App.styles.css" asp-append-version="true" />
 </head>
 
+<body style="background:#F6F7F5;">
 
-<body class="body">
     <header>
-
-        @using System.Security.Claims
         @{
             var userName = User.Identity?.Name;
             var userRegion = User.Claims.FirstOrDefault(c => c.Type == "Region")?.Value;
         }
 
+        <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+            <div class="container-fluid d-flex align-items-center justify-content-between">
 
-
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="EtatStock" asp-action="Index">VillageReach_App</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="EtatStock" asp-action="Index">Home</a>
-                        </li>
-                   </ul>
-
-
-                     @if(User.Identity.IsAuthenticated)
-                     {  
-                   <div class="d-none d-lg-flex align-items-center gap-3">
-                            <span class="fw-semibold">
-                                👤 @userName (@userRegion)
-                             </span>
-
-                    <a class="btn btn-outline-danger btn-sm"
-                          asp-controller="Auth"
-                       asp-action="Logout">
-                         Déconnexion
-                     </a>
-                   </div>
-                    }     
+                <!-- Logo à gauche -->
+                <div class="navbar-brand d-flex align-items-center">
+                    <div class="logo">
+                        <img src="~/Images/WhatsApp Image 2026-01-31 at 18.21.20 (1).jpeg" alt="Logo" />
+                    </div>
+                   
                 </div>
+
+                <!-- Boutons navigation au centre -->
+                <ul class="navbar-nav d-flex flex-row gap-2">
+                    <li class="nav-item">
+                        <a class="btn btn-nav" asp-controller="EtatStock" asp-action="Index">📦 Etat de Stock National</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="btn btn-nav" asp-controller="Distribution" asp-action="National">🔁 Plan National de redistribution suggérré</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="btn btn-nav" asp-controller="Distribution" asp-action="Regional">🗺️ Plan régional des redistributions</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="btn btn-nav" asp-controller="Distribution" asp-action="SuiviRedistribution">📊 Suivi de l'activité de rédistribution</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="btn btn-nav" asp-controller="Dashboard" asp-action="Index">📈 Tableau de bord</a>
+                    </li>
+                </ul>
+
+                <!-- Nom utilisateur + bouton à droite -->
+                <div class="connecter d-flex align-items-center gap-2">
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        <span class="fw-semibold text-muted m-2">
+                            👤 @userName @userRegion
+                        </span>
+
+                        <a class="btn btn-outline-danger btn-sm"
+                           asp-controller="Auth"
+                           asp-action="Logout">
+                            Déconnexion
+                        </a>
+                    }
+                </div>
+
             </div>
         </nav>
+
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
+
+    <div class="container py-4">
+        @RenderBody()
     </div>
 
     <style>
-        .body{
-           
+        
+
+        .logo img {
+            width: 100px;
         }
+
+        .souslogo {
+            font-size: 10px;
+            margin-left: 10px;
+        }
+
+        .btn-nav {
+            background-color: #5C4632;
+            border: none;
+            border-radius: 12px;
+            padding: 8px 12px;
+            font-weight: 600;
+            color: white;
+            transition: 0.3s;
+            font-size: 12px;
+        }
+
+            .btn-nav:hover {
+                background-color: antiquewhite;
+                color: #5C4632;
+            }
+
+        .connecter span {
+            font-size: 14px;
+        }
+
     </style>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - App - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </div>
+    <footer class="border-top text-center text-muted py-3 mt-4">
+        &copy; 2026 - VillageReach
     </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
-</html> 
+</html>

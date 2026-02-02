@@ -11,14 +11,14 @@ namespace App.Data
         // Tous les DbSet
         public DbSet<StockBrut> StockBruts { get; set; }
         public DbSet<Distribution> Distributions { get; set; }
-       
+        
         public DbSet<DistributionRegionale> SuiviRedistributions { get; set; }
 
         public DbSet<DistributionRegionale> DistributionRegionales { get; set; }
 
-       
-
-        public DbSet<user> Users { get; set; }
+        
+       // public DbSet<user> Users { get; set; }
+        public DbSet<Users> Users { get; set; }
 
 
 
@@ -32,6 +32,10 @@ namespace App.Data
             // Table Distribution
             modelBuilder.Entity<Distribution>().ToTable("distribution");
             modelBuilder.Entity<Distribution>().HasKey(d => d.DistributionID);
+            
+
+          
+           
 
             // Distribution régionale
         }

@@ -11,7 +11,6 @@ namespace App.ViewModels
         public string SelectedRegion { get; set; }
         public string SelectedDistrict { get; set; }
         public string SelectedPres { get; set; }
-
         // Valeurs pour les dropdowns
         public List<string> Regions { get; set; }
         public List<string> Districts { get; set; }
@@ -19,4 +18,3 @@ namespace App.ViewModels
     }
 
 }
-

@@ -1,0 +1,43 @@
+﻿
+@model App.Models.FilterViewModel
+
+
+
+<div class="container mt-4">
+    <h2>Filtre de Redistribution</h2>
+    <hr />
+
+    <div class="row">
+        <!-- Filtre Région -->
+        <div class="col-md-4">
+            <div class="form-group">
+                <label for="RegionSelect">Région</label>
+                <select id="RegionSelect" class="form-control" asp-for="SelectedRegionId">
+                    <option value="">-- Sélectionner une Région --</option>
+                    @foreach (var region in Model.Regions)
+                    {
+                        <option value="@region.Id">@region.Name</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <!-- Filtre District (Dépendant de la Région) -->
+        <div class="col-md-4">
+            <div class="form-group">
+                <label for="DistrictSelect">District</label>
+                <select id="DistrictSelect" class="form-control" asp-for="SelectedDistrictId" disabled>
+                    <option value="">-- Sélectionner un District --</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="col-md-4 d-flex align-items-end">
+            <button id="BtnFiltrer" class="btn btn-primary">Filtrer</button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/location-filter.js"></script>
+}

@@ -4,6 +4,7 @@ using App.Models.ViewModels;
 using App.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using System.Text;
@@ -27,54 +28,46 @@ namespace App.Controllers {
         //  PAGE REGIONALE 
 
 
-        public IActionResult Regional()
-
+        
+          public IActionResult Regional()
         {
-            
-            string region = User.Claims.FirstOrDefault(c => c.Type == "Region")?.Value;
-
-            var userRegion = User.Claims.FirstOrDefault(c => c.Type == "Region")?.Value;
+            string userRegion = User.Claims.FirstOrDefault(c => c.Type == "Region")?.Value;
             if (string.IsNullOrEmpty(userRegion))
-            {
                 return Unauthorized("Utilisateur non connecté ou région non définie.");
-            }
 
-
-
-            var data = _context.Distributions
+            // On récupère les distributions principales
+            var distributions = _context.Distributions
                 .Where(d => d.REGION_RECEVEUR == userRegion)
-                .Select(d => new DistributionRegionaleViewModel
+                .ToList();
+
+            // On construit le ViewModel
+            var data = distributions.Select(d =>
+            {
+                var suivi = _context.DistributionRegionales
+                    .FirstOrDefault(s => s.DistributionID == d.DistributionID);
+
+                return new DistributionRegionaleViewModel
                 {
                     DistributionID = d.DistributionID,
-
                     PRES_ORIGINE = d.PRES_DONNEUR,
                     REGION_ORIGINE = d.REGION_DONNEUR,
                     DISTRICT_ORIGINE = d.DISTRICT_DONNEUR,
                     SITE_ORIGINE = d.SITE_DONNEUR,
-
                     CODE_PRODUIT = d.CODE_PRODUIT,
-                   QUANTITE_THEORIQUE = d.QTE,
+                    PRODUIT = d.PRODUIT,
+                    Conditionnement = d.Conditionnement,
+                    QUANTITE_THEORIQUE = d.QTE,
                     SITE_DESTINATAIRE = d.SITE_RECEVEUR,
                     DISTRICT_DESTINATAIRE = d.DISTRICT_RECEVEUR,
                     REGION_DESTINATAIRE = d.REGION_RECEVEUR,
                     PRES_DESTINATAIRE = d.PRES_RECEVEUR,
 
-                    QUANTITE_REELLE = _context.DistributionRegionales
-                        .Where(s => s.DistributionID == d.DistributionID)
-                        .Select(s => s.QuantiteReelle)
-                        .FirstOrDefault(),
-
-                    Statut = _context.DistributionRegionales
-                        .Where(s => s.DistributionID == d.DistributionID)
-                        .Select(s => s.Statut)
-                        .FirstOrDefault() ?? "Non Validé",
-
-                    DATE = _context.DistributionRegionales
-                        .Where(s => s.DistributionID == d.DistributionID)
-                        .Select(s => s.DateDistribution)
-                        .FirstOrDefault(),
-                })
-                .ToList();
+                    QUANTITE_REELLE = suivi?.QuantiteReelle,
+                    Statut = suivi?.Statut ?? "Non validé",
+                    DATE = suivi?.DateDistribution,
+                    EstValidee = suivi?.Statut == "Validé"
+                };
+            }).ToList();
 
             return View(data);
         }
@@ -82,52 +75,55 @@ namespace App.Controllers {
         [HttpPost]
         public IActionResult UpdateDistributions(List<DistributionRegionaleViewModel> model)
         {
-            // Récupérer l'ID de l'utilisateur connecté
             var userClaim = User.FindFirst(ClaimTypes.NameIdentifier);
-            if (userClaim == null)
-            {
-                // Si pas connecté → on bloque
-                return Unauthorized("Utilisateur non connecté.");
-            }
+            if (userClaim == null) return Unauthorized("Utilisateur non connecté.");
             int currentUserId = int.Parse(userClaim.Value);
 
             foreach (var item in model)
             {
-                // On ne traite que les lignes validées
-                if (item.Statut != "Validé")
-                    continue;
+                var distribution = _context.Distributions
+                    .FirstOrDefault(d => d.DistributionID == item.DistributionID);
 
-                // Cherche la distribution régionale existante
+                if (distribution == null) continue;
+
                 var suivi = _context.DistributionRegionales
                     .FirstOrDefault(s => s.DistributionID == item.DistributionID);
 
-                if (suivi == null)
+                if (item.Statut == "Validé")
                 {
-                    // Crée une nouvelle ligne avec un UserID valide
-                    suivi = new DistributionRegionale
+                    distribution.Statut = "Validé";
+
+                    if (suivi == null)
                     {
-                        DistributionID = item.DistributionID,
-                        QuantiteReelle = item.QUANTITE_REELLE,
-                        Statut = item.Statut,
-                        DateDistribution = item.DATE,
-                        UserID = currentUserId // ⚡ FK valide
-                    };
-                    _context.DistributionRegionales.Add(suivi);
+                        suivi = new DistributionRegionale
+                        {
+                            DistributionID = item.DistributionID,
+                            QuantiteReelle = item.QUANTITE_REELLE,
+                            Statut = item.Statut,
+                            DateDistribution = item.DATE,
+                            UserID = currentUserId
+                        };
+                        _context.DistributionRegionales.Add(suivi);
+                    }
+                    else
+                    {
+                        // Mise à jour de la ligne existante, pas de doublon
+                        suivi.QuantiteReelle = item.QUANTITE_REELLE;
+                        suivi.Statut = item.Statut;
+                        suivi.DateDistribution = item.DATE;
+                        suivi.UserID = currentUserId;
+                    }
                 }
                 else
                 {
-                    // Met à jour la ligne existante
-                    suivi.QuantiteReelle = item.QUANTITE_REELLE;
-                    suivi.Statut = item.Statut;
-                    suivi.DateDistribution = item.DATE;
-                    suivi.UserID = currentUserId; // ⚡ FK valide
+                    // Non validé → on ne change rien dans DistributionRegionales
+                    distribution.Statut ??= "Non validé";
                 }
             }
 
             _context.SaveChanges();
             return RedirectToAction(nameof(Regional));
         }
-
 
 
 
@@ -194,77 +190,67 @@ namespace App.Controllers {
         }
 
 
-        // Suivi Redistribution
+        // DistributionController.cs
         public IActionResult SuiviRedistribution()
         {
             var data = (
                 from d in _context.Distributions
                 join dr in _context.DistributionRegionales
                     on d.DistributionID equals dr.DistributionID
-                where dr.Statut != null
-                      && dr.Statut.Contains("Valid")
                 select new SuiviRedistributionViewModel
                 {
                     DistributionID = dr.DistributionID,
-
                     PRES_DONNEUR = d.PRES_DONNEUR,
                     REGION_DONNEUR = d.REGION_DONNEUR,
                     DISTRICT_DONNEUR = d.DISTRICT_DONNEUR,
                     SITE_DONNEUR = d.SITE_DONNEUR,
-
                     CODE_PRODUIT = d.CODE_PRODUIT,
+                    PRODUIT = d.PRODUIT,
+                    Conditionnement = d.Conditionnement,
                     QUANTITE_REELLE = dr.QuantiteReelle,
-
                     SITE_RECEVEUR = d.SITE_RECEVEUR,
-                    Statut = dr.Statut,
                     DateDistribution = dr.DateDistribution,
-
-                    // Correction CS0854 : on ne peut pas utiliser .Split(';') dans une expression LINQ to Entities
-                    // On récupère la string, puis on convertit en List<string> après l'exécution de la requête
-                    TYPE_APPUI = null, // sera rempli après
+                    NIVEAU_DE_REALISATION = dr.NIVEAU_DE_REALISATION ?? "NON REALISE",
+                    TYPE_APPUI = (dr.TYPE_APPUI ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries).ToList(),
+                    AUTRE_TYPE_APPUI = dr.AUTRE_TYPE_APPUI,
                     PARTENAIRES = dr.PARTENAIRES,
                     PRECISER_AUTRE = dr.PRECISER_AUTRE,
-                    COMMENTAIRE = dr.COMMENTAIRE
-                }
-            ).ToList();
+                    COMMENTAIRE = dr.COMMENTAIRE,
+                    IsValidated = dr.IsValidated // boolean en BDD
+                }).ToList();
 
-            // Conversion TYPE_APPUI string → List<string> après récupération des données
+            // Ajouter les options pour les selects
             foreach (var item in data)
             {
-                var dr = _context.DistributionRegionales.FirstOrDefault(x => x.DistributionID == item.DistributionID);
-                item.TYPE_APPUI = dr?.TYPE_APPUI != null
-                    ? dr.TYPE_APPUI.Split(new[] { ';' }, StringSplitOptions.None).ToList()
-                    : new List<string>();
-            }
+                item.NIVEAU_DE_REALISATIONOptions = new List<SelectListItem>
+        {
+            new SelectListItem { Text = "NON REALISE", Value = "NON REALISE" },
+            new SelectListItem { Text = "REALISE", Value = "REALISE" }
+        };
 
+            }
             return View(data);
         }
 
-
         [HttpPost]
-        public IActionResult PostSuiviRedistribution(List<SuiviRedistributionViewModel> model)
+        public IActionResult ValiderSuivi([FromBody] SuiviRedistributionViewModel model)
         {
-            foreach (var item in model)
+            var dr = _context.DistributionRegionales.FirstOrDefault(x => x.DistributionID == model.DistributionID);
+            if (dr != null)
             {
-                var ligne = _context.DistributionRegionales
-                    .FirstOrDefault(x => x.DistributionID == item.DistributionID);
+                dr.NIVEAU_DE_REALISATION = model.NIVEAU_DE_REALISATION;
+                dr.TYPE_APPUI = model.TYPE_APPUI != null ? string.Join(";", model.TYPE_APPUI) : null;
+                dr.AUTRE_TYPE_APPUI = model.AUTRE_TYPE_APPUI;
+                dr.PARTENAIRES = model.PARTENAIRES;
+                dr.PRECISER_AUTRE = model.PRECISER_AUTRE;
+                dr.COMMENTAIRE = model.COMMENTAIRE;
+                dr.DATEREA = model.DATEREA;
+                dr.IsValidated = true;
 
-                if (ligne != null)
-                {
-                    // Conversion List → string
-                    ligne.TYPE_APPUI = item.TYPE_APPUI != null && item.TYPE_APPUI.Any()
-                        ? string.Join(";", item.TYPE_APPUI)
-                        : null;
-
-                    ligne.PARTENAIRES = item.PARTENAIRES;
-                    ligne.PRECISER_AUTRE = item.PRECISER_AUTRE;
-                    ligne.COMMENTAIRE = item.COMMENTAIRE;
-                }
+                _context.SaveChanges();
             }
 
-            _context.SaveChanges();
-
-            return RedirectToAction("SuiviRedistribution");
+            return Json(true);
         }
 
 
@@ -301,7 +287,8 @@ namespace App.Controllers {
                 sb.AppendLine($"{s.PRES_DONNEUR},{s.REGION_DONNEUR},{s.DISTRICT_DONNEUR},{s.SITE_DONNEUR},{s.CODE_PRODUIT},{s.QTE},{s.SITE_RECEVEUR},{s.DISTRICT_RECEVEUR},{s.REGION_RECEVEUR},{s.PRES_RECEVEUR}");
             }
 
-            return File(Encoding.UTF8.GetBytes(sb.ToString()), "text/csv", "EtatStock.csv");
+            return File(Encoding.UTF8.GetBytes(sb.ToString()), "text/csv", "Distribution" +
+                ".csv");
         }
 
         // Distribution nationale

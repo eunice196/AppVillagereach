@@ -58,7 +58,7 @@ namespace App.Controllers
                     await HttpContext.SignInAsync("CookieAuth", new ClaimsPrincipal(claimsIdentity), authProperties);
 
                     if (roleID == 1)
-                        return RedirectToAction("Index", "Dashboard");
+                        return RedirectToAction("Create", "User");
                     else
                         return RedirectToAction("Index", "EtatStock");
                 }
