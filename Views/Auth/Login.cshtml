@@ -85,7 +85,7 @@
         }
 
             .logos img {
-                width: 110px;
+                width: 100px;
                 object-fit: contain;
             }
 
@@ -96,7 +96,7 @@
 
         .slogan {
             font-size: 16px;
-            color: black
+            color: black;
             margin-bottom: 30px;
             font-style: italic;
         }
@@ -137,10 +137,17 @@
             font-size: 14px;
         }
         .logoras img{
-            width: 200px;
+            width: 300px;
             object-fit: contain;
         }
-
+        .pnsme img{
+            width: 120px;
+            object-fit: contain;
+        }
+        .villagereach img{
+            width: 150px;
+            object-fit: contain;
+        }
         /* RESPONSIVE */
         @@media (max-width: 900px) {
             .login-wrapper
@@ -180,12 +187,14 @@
 
             <div class="logos">
                 
-                <img src="https://web.sante.gouv.ci/uploads/1455112107Logo%20MSHP%20Version%20Finale.jpg"
+                <img src="~/Images/OIP.jpg"
                      alt="MSHP Côte d'Ivoire">
-                <img src="https://www.ucpsante-bm.org/images/LOGO_PNSME.jpg"
-                     alt="PNSME">
-                <img src="https://www.villagereach.org/wp-content/uploads/2025/07/VR_25thAnn_FullColor.jpg"
-                     alt="VillageReach">
+                <div class="pnsme"><img src="~/Images/PNSME-300x145.png"
+                         alt="PNSME">
+                </div>
+                <div class="villagereach"><img src="~/Images/village-reach-healthcare-2.webp"
+                         alt="VillageReach">
+                </div>
 
             </div>
 

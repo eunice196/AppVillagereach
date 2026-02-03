@@ -1,8 +1,10 @@
-﻿namespace App.Models
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace App.Models
 {
     public class Users
     {
-       
+            [Key]
             public int UserID { get; set; }
             public string Nom { get; set; }
             public string Prenom { get; set; }

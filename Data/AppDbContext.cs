@@ -32,10 +32,8 @@ namespace App.Data
             // Table Distribution
             modelBuilder.Entity<Distribution>().ToTable("distribution");
             modelBuilder.Entity<Distribution>().HasKey(d => d.DistributionID);
-            
 
-          
-           
+
 
             // Distribution régionale
         }

@@ -3,52 +3,187 @@
 @{
     ViewData["Title"] = "Suivi de Redistribution";
 }
-    <div class="container mx-auto">
-        <h2 class="text-center text-white font-semibold text-2xl mb-6 bg-olive-600 rounded-lg py-3">Suivi de Redistribution</h2>
 
-        <form id="suiviForm">
-            <div class="overflow-x-auto shadow-md rounded">
-                <table class="min-w-full table-auto border border-gray-300">
-                    <thead class="bg-brown-600 sticky top-0">
-                        <tr>
-                            <th class="p-2 text-white">PRES_ORIGINE</th>
-                            <th class="p-2 text-white">REGION_ORIGINE</th>
-                            <th class="p-2 text-white">DISTRICT_ORIGINE</th>
-                            <th class="p-2 text-white">SITE_ORIGINE</th>
-                            <th class="p-2 text-white">CODE_PRODUIT</th>
-                            <th class="p-2 text-white">PRODUIT</th>
-                            <th class="p-2 text-white">Conditionnement</th>
-                            <th class="p-2 text-white">QUANTITE_RÉELLE</th>
-                            <th class="p-2 text-white">SITE_DESTINATAIRE</th>
-                            <th class="p-2 text-white">NIVEAU_DE_RÉALISATION</th>
-                            <th class="p-2 text-white">DATE_RÉALISATION</th>
-                            <th class="p-2 text-white">TYPE_APPUI</th>
-                            <th class="p-2 text-white">AUTRE_TYPE_APPUI</th>
-                            <th class="p-2 text-white">PARTENAIRES</th>
-                            <th class="p-2 text-white">AUTRE_PARTENAIRE</th>
-                            <th class="p-2 text-white">COMMENTAIRE</th>
-                        </tr>
-                    </thead>
-                      <tbody>
+<style>
+    /* Variables de couleurs */
+    :root {
+        --olive-600: #A3B18A;
+        --olive-500: #A3B18A;
+        --olive-700: #8F9F74;
+        --brown-600: brown;
+        --gray-100: #f3f4f6;
+        --gray-200: #e5e7eb;
+        --gray-300: #d1d5db;
+        --green-600: #16a34a;
+        --green-800: #166534;
+    }
+
+    /* Mise en page globale */
+    .suivi-container {
+        max-width: 1200px;
+        margin-left: auto;
+        margin-right: auto;
+        padding: 1rem;
+        font-family: sans-serif;
+    }
+
+    .page-title {
+        text-align: center;
+        color: white;
+        font-weight: 600;
+        font-size: 1.5rem;
+        margin-bottom: 1.5rem;
+        background-color: var(--olive-600);
+        border-radius: 0.5rem;
+        padding: 0.75rem 0;
+    }
+
+    /* Table Styles */
+    .table-wrapper {
+        overflow-x: auto;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        border-radius: 0.25rem;
+    }
+
+    .suivi-table {
+        width: 100%;
+        border-collapse: collapse;
+        border: 1px solid var(--gray-300);
+        min-width: 1000px;
+    }
+
+        .suivi-table thead {
+            background-color: var(--brown-600);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .suivi-table th {
+            padding: 0.5rem;
+            color: white;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .suivi-table td {
+            padding: 0.5rem;
+            border-bottom: 1px solid var(--gray-300);
+        }
+
+    .row-validated {
+        background-color: var(--gray-200);
+    }
+
+    .row-editable:hover {
+        background-color: var(--gray-100);
+    }
+
+    /* Form Elements */
+    .input-field {
+        border: 1px solid var(--gray-300);
+        border-radius: 0.25rem;
+        padding: 0.25rem;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .checkbox-group {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    /* Actions */
+    .actions-container {
+        display: flex;
+        gap: 0.75rem;
+        margin-top: 1.25rem;
+    }
+
+    .btn {
+        padding: 0.5rem 1rem;
+        border-radius: 0.25rem;
+        font-weight: 600;
+        cursor: pointer;
+        border: none;
+        color: white;
+        transition: background-color 0.2s;
+    }
+
+    .btn-save {
+        background-color: var(--olive-500);
+    }
+
+        .btn-save:hover {
+            background-color: var(--olive-700);
+        }
+
+    .btn-validate {
+        background-color: var(--green-600);
+    }
+
+        .btn-validate:hover {
+            background-color: var(--green-800);
+        }
+
+    /* Utility */
+    .hidden {
+        display: none;
+    }
+
+    .table-secondary {
+        background-color: var(--gray-200) !important;
+        opacity: 0.7;
+    }
+</style>
+
+<div class="suivi-container">
+    <h2 class="page-title">Suivi de Redistribution</h2>
+
+    <form id="suiviForm">
+        <div class="table-wrapper">
+            <table class="suivi-table">
+                <thead>
+                    <tr>
+                        <th>PRES_ORIGINE</th>
+                        <th>REGION_ORIGINE</th>
+                        <th>DISTRICT_ORIGINE</th>
+                        <th>SITE_ORIGINE</th>
+                        <th>CODE_PRODUIT</th>
+                        <th>PRODUIT</th>
+                        <th>Conditionnement</th>
+                        <th>QUANTITE_RÉELLE</th>
+                        <th>SITE_DESTINATAIRE</th>
+                        <th>NIVEAU_DE_RÉALISATION</th>
+                        <th>DATE_RÉALISATION</th>
+                        <th>TYPE_APPUI</th>
+                        <th>AUTRE_TYPE_APPUI</th>
+                        <th>PARTENAIRES</th>
+                        <th>AUTRE_PARTENAIRE</th>
+                        <th>COMMENTAIRE</th>
+                    </tr>
+                </thead>
+                <tbody>
                     @for (int i = 0; i < Model.Count; i++)
                     {
                         var isRealise = Model[i].NIVEAU_DE_REALISATION == "REALISE";
                         var isEditable = !Model[i].IsValidated;
-                        <tr class="@(Model[i].IsValidated ? "bg-gray-200" : "hover:bg-gray-100")" data-row-index="@i">
+                        <tr class="@(Model[i].IsValidated ? "row-validated" : "row-editable")" data-row-index="@i">
                             <input type="hidden" class="distribution-id" value="@Model[i].DistributionID" />
 
-                            <td class="p-2">@Model[i].PRES_DONNEUR</td>
-                            <td class="p-2">@Model[i].REGION_DONNEUR</td>
-                            <td class="p-2">@Model[i].DISTRICT_DONNEUR</td>
-                            <td class="p-2">@Model[i].SITE_DONNEUR</td>
-                            <td class="p-2">@Model[i].CODE_PRODUIT</td>
-                            <td class="p-2">@Model[i].PRODUIT</td>
-                            <td class="p-2">@Model[i].Conditionnement</td>
-                            <td class="p-2">@Model[i].QUANTITE_REELLE</td>
-                            <td class="p-2">@Model[i].SITE_RECEVEUR</td>
+                            <td>@Model[i].PRES_DONNEUR</td>
+                            <td>@Model[i].REGION_DONNEUR</td>
+                            <td>@Model[i].DISTRICT_DONNEUR</td>
+                            <td>@Model[i].SITE_DONNEUR</td>
+                            <td>@Model[i].CODE_PRODUIT</td>
+                            <td>@Model[i].PRODUIT</td>
+                            <td>@Model[i].Conditionnement</td>
+                            <td>@Model[i].QUANTITE_REELLE</td>
+                            <td>@Model[i].SITE_RECEVEUR</td>
 
-                            <td class="p-2">
-                                <select class="niveau-select border rounded p-1 w-full" data-index="@i">
+                            <td>
+                                <select class="niveau-select input-field" data-index="@i">
                                     @foreach (var opt in Model[i].NIVEAU_DE_REALISATIONOptions)
                                     {
                                         <option value="@opt.Value" selected="@(Model[i].NIVEAU_DE_REALISATION == opt.Value)">
@@ -56,19 +191,19 @@
                                         </option>
                                     }
                                 </select>
-                                  </td>
+                            </td>
 
-                            <td class="p-2">
-                                <input type="date" class="date-realisation border rounded p-1 w-full" 
+                            <td>
+                                <input type="date" class="date-realisation input-field"
                                        value="@(Model[i].DATEREA?.ToString("yyyy-MM-dd"))"
                                        style="display:@(isRealise ? "block" : "none")" />
                             </td>
 
-                            <td class="p-2">
+                            <td>
                                 <div class="type-appui-container" style="display:@(isRealise ? "block" : "none")">
-                                    @foreach (var option in new[] { "Dotation carburant", "Location Véhicule","District", "Region","Perdiem","Aucun","Autre" })
+                                    @foreach (var option in new[] { "Dotation carburant", "Location Véhicule", "District", "Region", "Perdiem", "Aucun", "Autre" })
                                     {
-                                        <div class="flex items-center gap-1">
+                                        <div class="checkbox-group">
                                             <input type="checkbox" class="type-appui-checkbox" value="@option"
                                                    @(Model[i].TYPE_APPUI != null && Model[i].TYPE_APPUI.Contains(option) ? "checked" : "") />
                                             <label>@option</label>
@@ -77,215 +212,196 @@
                                 </div>
                             </td>
 
-                            <td class="p-2">
-                                <input type="text" class="autre-type-input border rounded p-1 w-full" placeholder="Préciser autre"
+                            <td>
+                                <input type="text" class="autre-type-input input-field" placeholder="Préciser autre"
                                        value="@Model[i].AUTRE_TYPE_APPUI"
                                        style="display:@(Model[i].TYPE_APPUI != null && Model[i].TYPE_APPUI.Contains("Autre") ? "block" : "none")" />
                             </td>
 
-                            <td class="p-2">
-                                <select class="partenaires-select border rounded p-1 w-full" style="display:@(isRealise ? "block" : "none")">
+                            <td>
+                                <select class="partenaires-select input-field" style="display:@(isRealise ? "block" : "none")">
                                     <option value="VILLAGEREACH" selected="@(Model[i].PARTENAIRES == "VILLAGEREACH")">VILLAGEREACH</option>
                                     <option value="AUTRE" selected="@(Model[i].PARTENAIRES == "AUTRE")">AUTRE</option>
                                 </select>
                             </td>
 
-                            <td class="p-2">
-                                <input type="text" class="preciser-autre-input border rounded p-1 w-full" placeholder="Préciser partenaire"
+                            <td>
+                                <input type="text" class="preciser-autre-input input-field" placeholder="Préciser partenaire"
                                        value="@Model[i].PRECISER_AUTRE"
                                        style="display:@(Model[i].PARTENAIRES == "AUTRE" && isRealise ? "block" : "none")" />
                             </td>
 
-                            <td class="p-2">
-                                <textarea class="commentaire-input border rounded p-1 w-full"
+                            <td>
+                                <textarea class="commentaire-input input-field"
                                       style="display:@(isRealise ? "block" : "none")">@Model[i].COMMENTAIRE</textarea>
                             </td>
                         </tr>
                     }
-                    </tbody>
-                </table>
-            </div>
+                </tbody>
+            </table>
+        </div>
 
-            <div class="flex gap-3 mt-5">
-                <button type="button" id="saveLocal" class="bg-olive-500 text-white px-4 py-2 rounded hover:bg-olive-700 font-semibold">Enregistrer localement</button>
-                <button type="button" id="validateBtn" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-800 font-semibold">Valider et envoyer</button>
-            </div>
-        </form>
-    </div>
+        <div class="actions-container">
+            <button type="button" id="saveLocal" class="btn btn-save">Enregistrer localement</button>
+            <button type="button" id="validateBtn" class="btn btn-validate">Valider et envoyer</button>
+        </div>
+    </form>
+</div>
 
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
 
-            const STORAGE_KEY = "suivi_redistribution_data_final";
+        const STORAGE_KEY = "suivi_redistribution_data_final";
 
-            function updateRowUI(tr) {
-                const niveau = tr.querySelector(".niveau-select").value.trim().toUpperCase();
-                const isRealise = niveau === "REALISE";
+        function updateRowUI(tr) {
+            const niveau = tr.querySelector(".niveau-select").value.trim().toUpperCase();
+            const isRealise = niveau === "REALISE";
 
-                const dateInput = tr.querySelector(".date-realisation");
-                const typeAppuiContainer = tr.querySelector(".type-appui-container");
-                const partenairesSelect = tr.querySelector(".partenaires-select");
-                const commentaire = tr.querySelector(".commentaire-input");
-                const autreTypeInput = tr.querySelector(".autre-type-input");
-                const preciserAutreInput = tr.querySelector(".preciser-autre-input");
+            const dateInput = tr.querySelector(".date-realisation");
+            const typeAppuiContainer = tr.querySelector(".type-appui-container");
+            const partenairesSelect = tr.querySelector(".partenaires-select");
+            const commentaire = tr.querySelector(".commentaire-input");
+            const autreTypeInput = tr.querySelector(".autre-type-input");
+            const preciserAutreInput = tr.querySelector(".preciser-autre-input");
 
-                // affichage
-                dateInput.style.display = isRealise ? "block" : "none";
-                typeAppuiContainer.style.display = isRealise ? "block" : "none";
-                partenairesSelect.style.display = isRealise ? "block" : "none";
-                commentaire.style.display = isRealise ? "block" : "none";
+            // affichage
+            dateInput.style.display = isRealise ? "block" : "none";
+            typeAppuiContainer.style.display = isRealise ? "block" : "none";
+            partenairesSelect.style.display = isRealise ? "block" : "none";
+            commentaire.style.display = isRealise ? "block" : "none";
 
-                // activation / désactivation
-                dateInput.readOnly = !isRealise;
-                tr.querySelectorAll(".type-appui-checkbox").forEach(cb => cb.disabled = !isRealise);
-                partenairesSelect.disabled = !isRealise;
-                commentaire.readOnly = !isRealise;
-                autreTypeInput.disabled = !isRealise;
-                preciserAutreInput.disabled = !isRealise;
+            // activation / désactivation
+            dateInput.readOnly = !isRealise;
+            tr.querySelectorAll(".type-appui-checkbox").forEach(cb => cb.disabled = !isRealise);
+            partenairesSelect.disabled = !isRealise;
+            commentaire.readOnly = !isRealise;
+            autreTypeInput.disabled = !isRealise;
+            preciserAutreInput.disabled = !isRealise;
 
-                const isAutreChecked = Array.from(tr.querySelectorAll(".type-appui-checkbox:checked"))
-                    .some(cb => cb.value === "Autre");
-                autreTypeInput.style.display = (isRealise && isAutreChecked) ? "block" : "none";
+            const isAutreChecked = Array.from(tr.querySelectorAll(".type-appui-checkbox:checked"))
+                .some(cb => cb.value === "Autre");
+            autreTypeInput.style.display = (isRealise && isAutreChecked) ? "block" : "none";
 
-                const isPartenaireAutre = partenairesSelect.value === "AUTRE";
-                preciserAutreInput.style.display = (isRealise && isPartenaireAutre) ? "block" : "none";
+            const isPartenaireAutre = partenairesSelect.value === "AUTRE";
+            preciserAutreInput.style.display = (isRealise && isPartenaireAutre) ? "block" : "none";
 
-                if (!isRealise) {
-                    dateInput.value = "";
-                    autreTypeInput.value = "";
-                    preciserAutreInput.value = "";
-                    commentaire.value = "";
-                    tr.querySelectorAll(".type-appui-checkbox").forEach(cb => cb.checked = false);
-                    partenairesSelect.value = "VILLAGEREACH";
-                }
+            if (!isRealise) {
+                dateInput.value = "";
+                autreTypeInput.value = "";
+                preciserAutreInput.value = "";
+                commentaire.value = "";
+                tr.querySelectorAll(".type-appui-checkbox").forEach(cb => cb.checked = false);
+                partenairesSelect.value = "VILLAGEREACH";
             }
+        }
 
-            function getRowData(row) {
-                return {
-                    index: row.dataset.rowIndex,
-                    DistributionID: parseInt(row.querySelector(".distribution-id").value),
-                    NIVEAU_DE_REALISATION: row.querySelector(".niveau-select").value,
-                    DateDistribution: row.querySelector(".date-realisation").value || null,
-                    TYPE_APPUI: Array.from(row.querySelectorAll(".type-appui-checkbox:checked")).map(cb => cb.value),
-                    AUTRE_TYPE_APPUI: row.querySelector(".autre-type-input").value,
-                    PARTENAIRES: row.querySelector(".partenaires-select").value,
-                    PRECISER_AUTRE: row.querySelector(".preciser-autre-input").value,
-                    COMMENTAIRE: row.querySelector(".commentaire-input").value
-                };
-            }
+        function getRowData(row) {
+            return {
+                index: row.dataset.rowIndex,
+                DistributionID: parseInt(row.querySelector(".distribution-id").value),
+                NIVEAU_DE_REALISATION: row.querySelector(".niveau-select").value,
+                DateDistribution: row.querySelector(".date-realisation").value || null,
+                TYPE_APPUI: Array.from(row.querySelectorAll(".type-appui-checkbox:checked")).map(cb => cb.value),
+                AUTRE_TYPE_APPUI: row.querySelector(".autre-type-input").value,
+                PARTENAIRES: row.querySelector(".partenaires-select").value,
+                PRECISER_AUTRE: row.querySelector(".preciser-autre-input").value,
+                COMMENTAIRE: row.querySelector(".commentaire-input").value
+            };
+        }
 
-            function saveToLocalStorage() {
-                const data = [];
-                document.querySelectorAll("tr[data-row-index]").forEach(row => {
-                    data.push(getRowData(row));
+        function saveToLocalStorage() {
+            const data = [];
+            document.querySelectorAll("tr[data-row-index]").forEach(row => {
+                data.push(getRowData(row));
+            });
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            alert("Informations enregistrées localement !");
+        }
+
+        function loadSavedData() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (!saved) return;
+
+            const data = JSON.parse(saved);
+            data.forEach(item => {
+                const row = document.querySelector(`tr[data-row-index="${item.index}"]`);
+                if (!row) return;
+
+                row.querySelector(".niveau-select").value = item.NIVEAU_DE_REALISATION;
+                row.querySelector(".date-realisation").value = item.DateDistribution || "";
+                row.querySelector(".autre-type-input").value = item.AUTRE_TYPE_APPUI || "";
+                row.querySelector(".partenaires-select").value = item.PARTENAIRES || "VILLAGEREACH";
+                row.querySelector(".preciser-autre-input").value = item.PRECISER_AUTRE || "";
+                row.querySelector(".commentaire-input").value = item.COMMENTAIRE || "";
+
+                row.querySelectorAll(".type-appui-checkbox").forEach(cb => {
+                    cb.checked = item.TYPE_APPUI?.includes(cb.value);
                 });
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-                alert("Informations enregistrées localement !");
+
+                updateRowUI(row);
+            });
+        }
+
+        async function validateAndSend() {
+            const rows = document.querySelectorAll("tr[data-row-index]:not(.table-secondary)");
+            if (rows.length === 0) {
+                alert("Aucune donnée à valider.");
+                return;
             }
 
-            function loadSavedData() {
-                const saved = localStorage.getItem(STORAGE_KEY);
-                if (!saved) return;
+            if (!confirm("Voulez-vous vraiment valider et envoyer ces informations ?")) return;
 
-                const data = JSON.parse(saved);
-                data.forEach(item => {
-                    const row = document.querySelector(`tr[data-row-index="${item.index}"]`);
-                    if (!row) return;
+            let success = 0;
+            let fail = 0;
 
-                    row.querySelector(".niveau-select").value = item.NIVEAU_DE_REALISATION;
-                    row.querySelector(".date-realisation").value = item.DateDistribution || "";
-                    row.querySelector(".autre-type-input").value = item.AUTRE_TYPE_APPUI || "";
-                    row.querySelector(".partenaires-select").value = item.PARTENAIRES || "VILLAGEREACH";
-                    row.querySelector(".preciser-autre-input").value = item.PRECISER_AUTRE || "";
-                    row.querySelector(".commentaire-input").value = item.COMMENTAIRE || "";
-
-                    row.querySelectorAll(".type-appui-checkbox").forEach(cb => {
-                        cb.checked = item.TYPE_APPUI?.includes(cb.value);
+            for (const row of rows) {
+                try {
+                    const response = await fetch("/Distribution/ValiderSuivi", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(getRowData(row))
                     });
 
-                    updateRowUI(row);
-                });
-            }
-
-            async function validateAndSend() {
-                const rows = document.querySelectorAll("tr[data-row-index]:not(.table-secondary)");
-                if (rows.length === 0) {
-                    alert("Aucune donnée à valider.");
-                    return;
-                }
-
-                if (!confirm("Voulez-vous vraiment valider et envoyer ces informations ?")) return;
-
-                let success = 0;
-                let fail = 0;
-
-                for (const row of rows) {
-                    try {
-                        const response = await fetch("/Distribution/ValiderSuivi", {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify(getRowData(row))
+                    if (response.ok) {
+                        success++;
+                        row.classList.add("table-secondary");
+                        row.querySelectorAll("input, select, textarea").forEach(el => {
+                            el.disabled = true;
+                            el.readOnly = true;
                         });
-
-                        if (response.ok) {
-                            success++;
-                            row.classList.add("table-secondary");
-                            row.querySelectorAll("input, select, textarea").forEach(el => {
-                                el.disabled = true;
-                                el.readOnly = true;
-                            });
-                        } else {
-                            fail++;
-                        }
-                    } catch {
+                    } else {
                         fail++;
                     }
+                } catch {
+                    fail++;
                 }
-
-                alert(`Traitement terminé\nSuccès : ${success}\nÉchecs : ${fail}`);
-                if (fail === 0) localStorage.removeItem(STORAGE_KEY);
             }
 
-            // écouteurs
-            document.querySelectorAll(".niveau-select").forEach(select => {
-                select.addEventListener("change", function () {
-                    updateRowUI(this.closest("tr"));
-                });
-            });
-            document.querySelectorAll(".type-appui-checkbox").forEach(cb => {
-                cb.addEventListener("change", function () {
-                    updateRowUI(this.closest("tr"));
-                });
-            });
-            document.querySelectorAll(".partenaires-select").forEach(select => {
-                select.addEventListener("change", function () {
-                    updateRowUI(this.closest("tr"));
-                });
-            });
+            alert(`Traitement terminé\nSuccès : ${success}\nÉchecs : ${fail}`);
+            if (fail === 0) localStorage.removeItem(STORAGE_KEY);
+        }
 
-            document.getElementById("saveLocal").addEventListener("click", saveToLocalStorage);
-            document.getElementById("validateBtn").addEventListener("click", validateAndSend);
-
-            // init
-            loadSavedData();
+        // écouteurs
+        document.querySelectorAll(".niveau-select").forEach(select => {
+            select.addEventListener("change", function () {
+                updateRowUI(this.closest("tr"));
+            });
         });
-    </script>
+        document.querySelectorAll(".type-appui-checkbox").forEach(cb => {
+            cb.addEventListener("change", function () {
+                updateRowUI(this.closest("tr"));
+            });
+        });
+        document.querySelectorAll(".partenaires-select").forEach(select => {
+            select.addEventListener("change", function () {
+                updateRowUI(this.closest("tr"));
+            });
+        });
 
-    <style>
-        .bg-olive-600 {
-            background-color: #A3B18A;
-        }
+        document.getElementById("saveLocal").addEventListener("click", saveToLocalStorage);
+        document.getElementById("validateBtn").addEventListener("click", validateAndSend);
 
-        .bg-olive-500 {
-            background-color: #A3B18A;
-        }
-
-        .bg-olive-700 {
-            background-color: #8F9F74;
-        }
-
-        .bg-brown-600 {
-            background-color: brown;
-        }
-    </style>
-<script src="https://cdn.tailwindcss.com"></script>
+        // init
+        loadSavedData();
+    });
+</script>
